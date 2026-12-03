@@ -68,7 +68,8 @@ doctype_js = {
     "Customer" :"public/js/customer.js",
     "Item Price" : "public/js/item_price.js",
     "Sales Order" : "public/js/sales_order.js",
-    "Payment Entry" : "public/js/payment_entry.js"
+    "Payment Entry" : "public/js/payment_entry.js",
+    "BOM" : "public/js/bom.js"
 }
 
 doctype_css = {
@@ -416,7 +417,8 @@ fixtures = [
                 "Sales Order-custom_last_five",
                 "Sales Order-custom_last_five_transaction_details",
                 "Sales Order-custom_session_user",
-                "Sales Invoice-custom_payment_mode"
+                "Sales Invoice-custom_payment_mode",
+                "BOM Item-custom_available_qty"
                 
 
 
@@ -447,7 +449,8 @@ fixtures = [
                     "Purchase Invoice-main-field_order",
                     "Sales Invoice-main-field_order",
                     "Sales Invoice Item-main-field_order",
-                    "Sales Invoice-is_pos-default"
+                    "Sales Invoice-is_pos-default",
+                    "BOM Item-item_code-columns"
 
                 ]]
 
