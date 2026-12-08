@@ -11,6 +11,8 @@ frappe.ui.form.on("Sales Invoice", {
 
  
     before_save: async function(frm) {
+        // Items from Delivery Note: stock already moved, so Update Stock must be off
+        uncheck_update_stock_for_dn(frm);
         // Clear any POS payments - Cash invoices use separate Payment Entry
         if (frm.doc.custom_payment_mode === "Cash" || frm.doc.custom_payment_mode === "Credit") {
             clear_pos_payments(frm);
@@ -135,6 +137,7 @@ frappe.ui.form.on("Sales Invoice", {
 
 
     refresh(frm) {
+        uncheck_update_stock_for_dn(frm);
 
 
         // frappe.msgprint("hii")
@@ -2100,4 +2103,12 @@ function _kenz_force_uncheck_outstanding_self(frm) {
 	) {
 		frm.set_value("update_outstanding_for_self", 0);
 	}
+}
+
+// Untick Update Stock when any item came from a Delivery Note (ERPNext blocks it)
+function uncheck_update_stock_for_dn(frm) {
+    if (frm.doc.docstatus !== 0 || !frm.doc.update_stock) return;
+    if ((frm.doc.items || []).some(d => d.delivery_note)) {
+        frm.set_value("update_stock", 0);
+    }
 }
