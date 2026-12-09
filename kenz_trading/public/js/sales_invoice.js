@@ -83,7 +83,12 @@ frappe.ui.form.on("Sales Invoice", {
         frm.set_df_property('project', 'hidden', 0);
     },
     customer: function (frm) {
-        frm.set_value("custom_session_user", frappe.session.user);
+        if (frm.doc.docstatus !== 0) return;
+
+        if (frm.doc.custom_session_user !== frappe.session.user) {
+            frm.set_value("custom_session_user", frappe.session.user);
+        }
+
         default_branch(frm);
     },
     setup: function (frm) {
@@ -179,9 +184,8 @@ frappe.ui.form.on("Sales Invoice", {
                     // Get the default Sales Taxes and Charges Template
                     frappe.db.get_single_value('Kenza Settings', 'sales_taxes_and_charges_template')
                         .then((template) => {
-                            if (template) {
-                                frm.set_value('taxes_and_charges', template);
-                                frm.refresh_field('taxes_and_charges');
+                            if (template && frm.doc.taxes_and_charges !== template) {
+                                frm.set_value("taxes_and_charges", template);
                             }
                         });
                 }
@@ -462,9 +466,8 @@ frappe.ui.form.on("Sales Invoice", {
 });
 
 function set_pos_value(frm) {
-    if (frm.doc.custom_payment_mode === "Credit") {
-        frm.set_value("is_pos", 0);
-    } else {
+    // Both Cash and Credit are non-POS
+    if (frm.doc.is_pos !== 0) {
         frm.set_value("is_pos", 0);
     }
 }
@@ -476,7 +479,9 @@ function default_branch(frm) {
             user: frappe.session.user,
         },
         callback: function (r) {
-            if (r.message) {
+            if (frm.doc.docstatus !== 0) return;
+
+            if (r.message && frm.doc.branch !== r.message) {
                 frm.set_value("branch", r.message);
             }
         },
@@ -497,10 +502,11 @@ function set_default_warehouse(frm) {
                 company: frm.doc.company
             },
             callback: function(r) {
-                if (r.message) {
-                    frm.set_value('set_warehouse', r.message);
-                    frm.refresh_field('set_warehouse');
-                } else {
+                if (frm.doc.docstatus !== 0) return;
+
+                if (r.message && frm.doc.set_warehouse !== r.message) {
+                    frm.set_value("set_warehouse", r.message);
+                } else if (!r.message) {
                     // Clear warehouse if no default found
                     if (!frm.doc.set_warehouse) {
                         frappe.show_alert({
@@ -511,10 +517,9 @@ function set_default_warehouse(frm) {
                 }
             }
         });
-    } else if (!frm.doc.update_stock) {
+    } else if (!frm.doc.update_stock && frm.doc.set_warehouse) {
         // Clear warehouse when update_stock is disabled
-        frm.set_value('set_warehouse', '');
-        frm.refresh_field('set_warehouse');
+        frm.set_value("set_warehouse", "");
     }
 }
 
