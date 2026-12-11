@@ -354,7 +354,7 @@ kenz_trading.BarcodeElectricals = class BarcodeElectricals {
 		textMargin: 2,
 
 		// Barcode
-		fontSize: 10,
+		fontSize: 14,
 		height: 40,
 		marginTop: 0,
 		marginRight: 0,
@@ -449,7 +449,7 @@ kenz_trading.BarcodeElectricals = class BarcodeElectricals {
 					}
 					.label .item-name {
 						font-family: Arial, sans-serif;
-						font-size: 2mm;
+						font-size: 2.6mm;
 						font-weight: bold;
 						line-height: 1.1;
 						text-transform: uppercase;
@@ -467,7 +467,7 @@ kenz_trading.BarcodeElectricals = class BarcodeElectricals {
 }
 					.label .price {
 						font-family: Arial, sans-serif;
-						font-size: 3mm;
+						font-size: 3.6mm;
 						font-weight: bold;
 						line-height: 1;
 					}
