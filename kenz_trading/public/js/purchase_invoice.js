@@ -137,3 +137,145 @@ function update_item_tax_fields(frm) {
         }
     });
 }
+
+
+// LAST FIVE TRANSACTION (same as Sales Invoice)
+frappe.ui.form.on('Purchase Invoice Item', {
+    item_code(frm, cdt, cdn) {
+        const row = locals[cdt][cdn];
+        if (row.item_code) {
+            load_pi_item_transaction_details(row.item_code, frm);
+        }
+    }
+});
+
+function load_pi_item_transaction_details(item_code, frm) {
+
+    frappe.db.get_single_value(
+        "Kenza Settings",
+        "show_last_5_transaction_in_purchase_invoice"
+    ).then(enabled => {
+
+        const field = frm.fields_dict.custom_last_five_transaction_details;
+        if (!field) {
+            return;
+        }
+
+        if (!enabled) {
+            field.$wrapper.empty();
+            return;
+        }
+
+        frappe.call({
+            method: 'kenz_trading.events.sales_invoice.get_last_purchase_and_sales',
+            args: { item_code: item_code },
+            callback: function (r) {
+
+                let purchases = (r.message && r.message.purchases) || [];
+                let sales = (r.message && r.message.sales) || [];
+
+                let html = `
+                    <style>
+                        .pi-last-five .transaction-container {
+                            display: flex;
+                            gap: 10px;
+                            width: 100%;
+                        }
+                        .pi-last-five .transaction-box {
+                            flex: 1;
+                            border: 1px solid #dcdcdc;
+                            border-radius: 6px;
+                            background-color: #f9f9f9;
+                            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+                            overflow-y: auto;
+                            max-height: 220px;
+                            font-size: 12px;
+                        }
+                        .pi-last-five .transaction-box h4 {
+                            background: #e8f5e9;
+                            color: #15694f;
+                            font-size: 13px;
+                            padding: 6px 8px;
+                            margin: 0;
+                            border-bottom: 1px solid #c5e1a5;
+                            text-align: center;
+                        }
+                        .pi-last-five table.transaction-table {
+                            width: 100%;
+                            border-collapse: collapse;
+                        }
+                        .pi-last-five table.transaction-table th,
+                        .pi-last-five table.transaction-table td {
+                            border: 1px solid #ddd;
+                            padding: 4px 6px;
+                            text-align: left;
+                            white-space: nowrap;
+                        }
+                        .pi-last-five table.transaction-table th {
+                            background-color: #f1f8e9;
+                            color: #2e7d32;
+                            font-weight: 600;
+                        }
+                        .pi-last-five td[data-rate] {
+                            color: #f02121ff;
+                            cursor: pointer;
+                            text-align: right;
+                        }
+                        .pi-last-five td[data-rate]:hover {
+                            background: #e3f2fd;
+                        }
+                    </style>
+
+                    <div class="pi-last-five"><div class="transaction-container">
+                        <div class="transaction-box">
+                            <h4>Last 5 Purchases</h4>
+                            ${get_pi_table_html(purchases, "purchase")}
+                        </div>
+                        <div class="transaction-box">
+                            <h4>Last 5 Sales</h4>
+                            ${get_pi_table_html(sales, "sales")}
+                        </div>
+                    </div></div>
+                `;
+
+                field.$wrapper.html(html);
+            }
+        });
+    });
+
+    function get_pi_table_html(data, type) {
+
+        if (data.length === 0) {
+            return '<p style="padding:8px;text-align:center;color:#888;">No records found.</p>';
+        }
+
+        let html = `<table class="transaction-table">
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Date</th>
+                    <th>${type === "purchase" ? "Supplier" : "Customer"}</th>
+                    <th>UOM</th>
+                    <th>Qty</th>
+                    <th>Rate</th>
+                </tr>
+            </thead>
+            <tbody>`;
+
+        data.forEach(d => {
+            html += `
+                <tr>
+                    <td>${type === "purchase" ? d.purchase_invoice_no : d.sales_invoice_no}</td>
+                    <td>${frappe.datetime.str_to_user(d.posting_date)}</td>
+                    <td>${type === "purchase" ? d.supplier : d.customer}</td>
+                    <td>${d.uom}</td>
+                    <td style="text-align:right;">${d.qty}</td>
+                    <td data-rate="${d.rate}" data-item-code="${item_code}">${d.rate}</td>
+                </tr>
+            `;
+        });
+
+        html += '</tbody></table>';
+        return html;
+    }
+}

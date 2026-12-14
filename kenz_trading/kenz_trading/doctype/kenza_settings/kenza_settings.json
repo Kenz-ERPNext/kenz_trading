@@ -23,6 +23,8 @@
   "item_qty_search_window",
   "auto_create_payment",
   "default_payment_mode",
+  "purchase_invoice_section",
+  "show_last_5_transaction_in_purchase_invoice",
   "section_break_bbjp",
   "enable_bulk_edit",
   "section_break_bkws",
@@ -270,6 +272,17 @@
    "options": "Cash\nCredit"
   },
   {
+   "fieldname": "purchase_invoice_section",
+   "fieldtype": "Section Break",
+   "label": "Purchase Invoice"
+  },
+  {
+   "default": "0",
+   "fieldname": "show_last_5_transaction_in_purchase_invoice",
+   "fieldtype": "Check",
+   "label": "Show Last 5 Transaction in Purchase Invoice"
+  },
+  {
    "fieldname": "cancellation_section",
    "fieldtype": "Section Break",
    "label": "Cancellation"
@@ -286,7 +299,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-11-25 15:00:00.000000",
+ "modified": "2026-12-14 12:30:00.000000",
  "modified_by": "Administrator",
  "module": "Kenz Trading",
  "name": "Kenza Settings",

@@ -372,6 +372,8 @@ fixtures = [
                 "Purchase Invoice-custom_column_break_vej7u",
                 "Purchase Invoice-custom_sub_details",
                 "Purchase Invoice-custom_totals_kenz",
+                "Purchase Invoice-custom_five_transaction",
+                "Purchase Invoice-custom_last_five_transaction_details",
 
                 "Company-custom_cr_no",
                 "Customer-custom_cr_no",
