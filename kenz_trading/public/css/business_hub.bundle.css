@@ -1,0 +1,58 @@
+/* Business Hub layout on the "Home" workspace (Accounts Managers only): boxed look
+   for shortcuts and link cards. html.kenz-bh is set by public/js/business_hub.bundle.js. */
+html.kenz-bh body[data-route="Workspaces/Home"] .layout-main-section {
+	background: var(--subtle-fg, var(--bg-light-gray));
+}
+
+html.kenz-bh body[data-route="Workspaces/Home"] .widget.shortcut-widget-box,
+html.kenz-bh body[data-route="Workspaces/Home"] .widget.links-widget-box {
+	background: var(--card-bg);
+	border: 1px solid var(--border-color);
+	border-radius: 10px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+	transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+/* Shortcut boxes */
+html.kenz-bh body[data-route="Workspaces/Home"] .widget.shortcut-widget-box {
+	min-height: 56px;
+	padding: 12px 16px;
+	justify-content: center;
+}
+html.kenz-bh body[data-route="Workspaces/Home"] .widget.shortcut-widget-box:hover {
+	border-color: var(--gray-400, #c0c6cc);
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+html.kenz-bh body[data-route="Workspaces/Home"] .shortcut-widget-box .widget-title {
+	font-size: var(--text-md, 14px);
+	font-weight: 600;
+}
+
+/* Link card boxes */
+html.kenz-bh body[data-route="Workspaces/Home"] .widget.links-widget-box {
+	padding: 16px 18px;
+	height: 100%;
+}
+html.kenz-bh body[data-route="Workspaces/Home"] .links-widget-box .widget-title {
+	font-size: var(--text-lg, 16px);
+	font-weight: 600;
+}
+html.kenz-bh body[data-route="Workspaces/Home"] .links-widget-box .link-item {
+	align-items: center;
+}
+html.kenz-bh body[data-route="Workspaces/Home"] .links-widget-box .link-item::before {
+	content: "";
+	flex: none;
+	width: 14px;
+	height: 14px;
+	margin-right: 10px;
+	border-radius: 4px;
+	background: radial-gradient(circle, var(--orange-500, #f8814f) 0 2px, var(--orange-100, #fff1e7) 2.5px);
+}
+
+/* Spacer block: keep it invisible on the grey background */
+html.kenz-bh body[data-route="Workspaces/Home"] .widget.spacer {
+	background: transparent;
+	border: none;
+	box-shadow: none;
+}

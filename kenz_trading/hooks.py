@@ -26,7 +26,7 @@ app_license = "mit"
 
 # include js, css files in header of desk.html
 # app_include_css = "/assets/kenz_trading/css/kenz_trading.css"
-app_include_css = ["/assets/kenz_trading/css/business_hub.css"]
+app_include_css = ["business_hub.bundle.css"]
 
 # Quick Entry customizations (item_quick_entry.js / party_quick_entry.js) define
 # frappe.ui.form.ItemQuickEntryForm / SupplierQuickEntryForm / CustomerQuickEntryForm - global
@@ -39,6 +39,7 @@ app_include_js = [
 	"/assets/kenz_trading/js/item_inline_row.js",
 	"/assets/kenz_trading/js/item_uom_editor.js",
 	"/assets/kenz_trading/js/item_uom_filter.js",
+	"business_hub.bundle.js",
 	"/assets/kenz_trading/js/item_price_editor.js",
 	"/assets/kenz_trading/js/item_barcode_editor.js",
 	"/assets/kenz_trading/js/item_quick_entry.js",
@@ -199,9 +200,6 @@ doc_events = {
         "on_update": "kenz_trading.events.item.sync_price_list_rates",
     },
 
-    "User": {
-        "before_insert": "kenz_trading.events.user.set_default_workspace",
-    },
     "Warehouse":{
         "validate":"kenz_trading.events.warehouse.validate_warehouse"
     },
@@ -259,6 +257,13 @@ doc_events = {
 # override_whitelisted_methods = {
 # 	"frappe.desk.doctype.event.event.get_events": "kenz_trading.event.get_events"
 # }
+override_whitelisted_methods = {
+	"frappe.desk.desktop.get_workspace_sidebar_items": "kenz_trading.overrides.workspace.get_workspace_sidebar_items",
+	"frappe.desk.desktop.get_desktop_page": "kenz_trading.overrides.workspace.get_desktop_page",
+	"frappe.desk.doctype.workspace.workspace.save_page": "kenz_trading.overrides.workspace.save_page",
+}
+
+boot_session = "kenz_trading.overrides.workspace.boot_session"
 #
 # each overriding function accepts a `data` argument;
 # generated from the base implementation of the doctype dashboard,

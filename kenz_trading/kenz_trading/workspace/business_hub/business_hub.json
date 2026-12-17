@@ -9,7 +9,7 @@
  "hide_custom": 0,
  "icon": "sell",
  "idx": 0,
- "is_hidden": 0,
+ "is_hidden": 1,
  "label": "Business Hub",
  "links": [
   {
@@ -580,7 +580,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-17 10:00:00.000000",
+ "modified": "2026-12-17 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Kenz Trading",
  "name": "Business Hub",
@@ -590,7 +590,11 @@
  "public": 1,
  "quick_lists": [],
  "restrict_to_domain": "",
- "roles": [],
+ "roles": [
+  {
+   "role": "Accounts Manager"
+  }
+ ],
  "sequence_id": 0.5,
  "shortcuts": [
   {
