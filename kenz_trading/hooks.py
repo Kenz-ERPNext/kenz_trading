@@ -26,6 +26,7 @@ app_license = "mit"
 
 # include js, css files in header of desk.html
 # app_include_css = "/assets/kenz_trading/css/kenz_trading.css"
+app_include_css = ["/assets/kenz_trading/css/business_hub.css"]
 
 # Quick Entry customizations (item_quick_entry.js / party_quick_entry.js) define
 # frappe.ui.form.ItemQuickEntryForm / SupplierQuickEntryForm / CustomerQuickEntryForm - global
@@ -198,6 +199,9 @@ doc_events = {
         "on_update": "kenz_trading.events.item.sync_price_list_rates",
     },
 
+    "User": {
+        "before_insert": "kenz_trading.events.user.set_default_workspace",
+    },
     "Warehouse":{
         "validate":"kenz_trading.events.warehouse.validate_warehouse"
     },
