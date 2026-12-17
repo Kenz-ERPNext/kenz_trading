@@ -37,6 +37,7 @@ app_license = "mit"
 app_include_js = [
 	"/assets/kenz_trading/js/item_inline_row.js",
 	"/assets/kenz_trading/js/item_uom_editor.js",
+	"/assets/kenz_trading/js/item_uom_filter.js",
 	"/assets/kenz_trading/js/item_price_editor.js",
 	"/assets/kenz_trading/js/item_barcode_editor.js",
 	"/assets/kenz_trading/js/item_quick_entry.js",

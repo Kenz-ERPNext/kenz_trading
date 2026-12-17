@@ -1,7 +1,6 @@
 
  
 
-let item_uoms = {};
 
 function apply_items_table_height(frm) {
     const item_count = (frm.doc.items || []).length;
@@ -91,18 +90,7 @@ frappe.ui.form.on("Sales Invoice", {
 
         default_branch(frm);
     },
-    setup: function (frm) {
-        frm.fields_dict["items"].grid.get_field("uom").get_query = function (doc, cdt, cdn) {
-            let row = locals[cdt][cdn];
-            if (row.item_code && item_uoms[row.item_code]) {
-                return {
-                    filters: [["UOM", "name", "in", item_uoms[row.item_code]]]
-                };
-            } else {
-                return {};
-            }
-        };
-    },
+    // UOM dropdown filter for items is global: see public/js/item_uom_filter.js
 
 
     onload: function(frm) {
@@ -545,14 +533,7 @@ frappe.ui.form.on("Sales Invoice Item", {
             callback: function(r) {
                 if (r.message) {
                     let allowed_uoms = (r.message.uoms || []).map(u => u.uom);
-                    item_uoms[row.item_code] = allowed_uoms;
-
-                    let grid_row = frm.fields_dict["items"].grid.grid_rows_by_docname[cdn];
-                    if (grid_row) {
-                        grid_row.get_field("uom").get_query = () => ({
-                            filters: [["UOM", "name", "in", allowed_uoms]]
-                        });
-                    }
+                    if (r.message.stock_uom) allowed_uoms.push(r.message.stock_uom);
 
                     // Reset UOM if invalid
                     if (row.uom && !allowed_uoms.includes(row.uom)) {
