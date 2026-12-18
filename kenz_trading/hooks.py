@@ -260,6 +260,7 @@ doc_events = {
 override_whitelisted_methods = {
 	"frappe.desk.desktop.get_workspace_sidebar_items": "kenz_trading.overrides.workspace.get_workspace_sidebar_items",
 	"frappe.desk.desktop.get_desktop_page": "kenz_trading.overrides.workspace.get_desktop_page",
+	"frappe.desk.desktop.get_workspaces": "kenz_trading.overrides.workspace.get_workspaces",
 	"frappe.desk.doctype.workspace.workspace.save_page": "kenz_trading.overrides.workspace.save_page",
 }
 

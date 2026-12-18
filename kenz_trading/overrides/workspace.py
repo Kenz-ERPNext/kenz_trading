@@ -19,6 +19,12 @@ try:
 except ImportError:
 	_get_workspace_sidebar_items = None
 
+# v16 sends the sidebar pages (with each page's layout) from get_workspaces instead.
+try:
+	from frappe.desk.desktop import get_workspaces as _get_workspaces
+except ImportError:
+	_get_workspaces = None
+
 BUSINESS_HUB = "Business Hub"
 HOME = "Home"
 # Only these roles get the Business Hub content on Home.
@@ -92,7 +98,21 @@ def save_page(title=None, public=None, new_widgets=None, blocks=None, name=None)
 	return _save_page(title, public, new_widgets, blocks)
 
 
+@frappe.whitelist()
+def get_workspaces():
+	if _get_workspaces is None:
+		frappe.throw(frappe._("Not available in this Frappe version"), frappe.PermissionError)
+	result = _get_workspaces()
+	if result:
+		result["pages"] = _adjust_pages(result.get("pages"))
+	return result
+
+
 def boot_session(bootinfo):
+	# v15
 	if bootinfo.get("allowed_workspaces"):
 		bootinfo.allowed_workspaces = _adjust_pages(bootinfo.allowed_workspaces)
+	# v16
+	if (bootinfo.get("workspaces") or {}).get("pages"):
+		bootinfo.workspaces["pages"] = _adjust_pages(bootinfo.workspaces["pages"])
 	bootinfo.kenz_business_hub = 1 if uses_business_hub() else 0
