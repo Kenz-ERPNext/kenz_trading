@@ -10,8 +10,14 @@ import json
 
 import frappe
 from frappe.desk.desktop import get_desktop_page as _get_desktop_page
-from frappe.desk.desktop import get_workspace_sidebar_items as _get_workspace_sidebar_items
 from frappe.desk.doctype.workspace.workspace import save_page as _save_page
+
+# Frappe v16 removed get_workspace_sidebar_items (the sidebar was rebuilt), so a
+# hard import here breaks boot_session and with it the whole desk.
+try:
+	from frappe.desk.desktop import get_workspace_sidebar_items as _get_workspace_sidebar_items
+except ImportError:
+	_get_workspace_sidebar_items = None
 
 BUSINESS_HUB = "Business Hub"
 HOME = "Home"
@@ -50,6 +56,8 @@ def _adjust_pages(pages):
 
 @frappe.whitelist()
 def get_workspace_sidebar_items():
+	if _get_workspace_sidebar_items is None:
+		frappe.throw(frappe._("Not available in this Frappe version"), frappe.PermissionError)
 	result = _get_workspace_sidebar_items()
 	if result:
 		result["pages"] = _adjust_pages(result.get("pages"))
@@ -68,7 +76,10 @@ def get_desktop_page(page):
 
 
 @frappe.whitelist()
-def save_page(title, public, new_widgets, blocks):
+def save_page(title=None, public=None, new_widgets=None, blocks=None, name=None):
+	# Frappe v15 sends the page as `title`, v16 as `name`; frappe's own save_page
+	# takes it first either way, so pass it on positionally.
+	title = title or name
 	# A Business Hub user editing "Home" sees the Business Hub layout; saving it
 	# would overwrite ERPNext's Home for everyone else.
 	if title == HOME and frappe.parse_json(public) and uses_business_hub():
