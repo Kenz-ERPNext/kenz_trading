@@ -1,6 +1,6 @@
 // Live "Available Qty" for BOM raw materials.
-// custom_available_qty is a virtual field: the server fills it when the BOM loads (see its options
-// in fixtures/custom_field.json). This script refreshes it as rows are added or changed.
+// custom_available_qty is a virtual field: the server fills it when the BOM loads (see
+// overrides/bom_item.py). This script refreshes it as rows are added or changed.
 
 frappe.ui.form.on("BOM Item", {
 	item_code(frm, cdt, cdn) {
