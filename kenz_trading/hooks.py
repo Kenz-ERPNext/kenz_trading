@@ -70,7 +70,8 @@ doctype_js = {
     "Item" : "public/js/item.js",
     "Quotation" : "public/js/quotation.js",
     "Customer" :"public/js/customer.js",
-    "Item Price" : "public/js/item_price.js"
+    "Item Price" : "public/js/item_price.js",
+    "BOM" : "public/js/bom.js"
 }
 
 
@@ -427,7 +428,8 @@ fixtures = [
                 "Item-custom_branch_list",
                 "Item-custom_rack_number",
                 "Sales Invoice Item-custom_rack_number",
-                "Sales Invoice-custom_payment_mode"
+                "Sales Invoice-custom_payment_mode",
+                "BOM Item-custom_available_qty"
                 
 
 
@@ -461,6 +463,7 @@ fixtures = [
                     "Purchase Invoice-tax_id-in_list_view",
                     "Purchase Invoice-tax_id-in_standard_filter",
                     "Supplier-main-search_fields",
+                    "BOM Item-item_code-columns"
                     
 
                 ]]
