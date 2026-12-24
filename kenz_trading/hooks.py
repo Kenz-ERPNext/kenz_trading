@@ -183,6 +183,9 @@ has_permission = {
 # override_doctype_class = {
 #     "Item": "kenz_trading.events.item.CustomItem"
 # }
+override_doctype_class = {
+    "BOM Item": "kenz_trading.overrides.bom_item.CustomBOMItem",
+}
 # Document Events
 # ---------------
 # Hook on document methods and events
