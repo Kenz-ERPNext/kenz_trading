@@ -42,7 +42,8 @@ app_include_js = [
 	"business_hub.bundle.js",
 	"/assets/kenz_trading/js/item_price_editor.js",
 	"/assets/kenz_trading/js/item_barcode_editor.js",
-	"/assets/kenz_trading/js/item_quick_entry.js",
+	# browsers cache /assets files for 12 hours: raise ?v= whenever this file changes
+	"/assets/kenz_trading/js/item_quick_entry.js?v=2",
 	"/assets/kenz_trading/js/item_child_table_price_editor.js",
 	"/assets/kenz_trading/js/party_quick_entry.js",
 	"/assets/kenz_trading/js/cancel_reason.js",

@@ -80,6 +80,16 @@ frappe.ui.form.ItemQuickEntryForm = class ItemQuickEntryForm extends (
 			"opening_stock",
 			"valuation_rate",
 
+			...(df["custom_branch_list"]
+				? [
+						section("Branch"),
+						{
+							...df["custom_branch_list"],
+							fields: frappe.get_meta(df["custom_branch_list"].options).fields,
+						},
+					]
+				: []),
+
 			section("Units of Measure"),
 			{
 				// a Table field's grid only shows inline columns when it can look them up via
@@ -147,6 +157,8 @@ frappe.ui.form.ItemQuickEntryForm = class ItemQuickEntryForm extends (
 				field.refresh();
 			}
 		});
+
+		this.setup_branches();
 
 		// a new Item always ends up with its stock UOM as a Units of Measure row (ERPNext adds it
 		// on save if it's missing) - show that row from the start instead of an empty grid. A
@@ -223,6 +235,43 @@ frappe.ui.form.ItemQuickEntryForm = class ItemQuickEntryForm extends (
 		}
 	}
 
+	// Branch List rows live on the grid (df.data) like the Units of Measure ones below, and a bare
+	// Dialog's grid doesn't load the doc's existing rows by itself - without this, editing an Item
+	// would show no branches, and adding one would replace all the existing ones.
+	setup_branches() {
+		this.branches_ready = Promise.resolve();
+		const field = this.dialog.fields_dict.custom_branch_list;
+		if (!field) return;
+
+		this.branch_grid = field.grid;
+		const set_rows = (branches) => {
+			this.branch_grid.df.data = branches.map((branch, i) => ({
+				idx: i + 1,
+				__islocal: true,
+				branch,
+			}));
+			this.branch_grid.refresh();
+		};
+		set_rows((this.doc.custom_branch_list || []).map((row) => row.branch).filter(Boolean));
+
+		// new Item: start with the default Branch, same as the full Item form (item.js)
+		if (this.doc.__islocal && !this.get_branches().length) {
+			this.branches_ready = frappe.db
+				.get_value("Branch", { custom_is_default: 1 }, "name")
+				.then((r) => {
+					const branch = r.message && r.message.name;
+					// the user may have picked one while this was loading
+					if (branch && !this.branch_grid.get_data().length) set_rows([branch]);
+				})
+				.catch(() => {});
+		}
+	}
+
+	get_branches() {
+		const branches = this.branch_grid.get_data().map((row) => row.branch);
+		return [...new Set(branches.filter(Boolean))];
+	}
+
 	// update_doc() copies the dialog's values onto the doc, and for the Units of Measure grid that
 	// means plain row objects (no doctype / name, never registered in `locals`). That's harmless for
 	// the insert, but "Edit Full Form" opens the doc with those rows as-is, and the full form's grid
@@ -230,6 +279,11 @@ frappe.ui.form.ItemQuickEntryForm = class ItemQuickEntryForm extends (
 	// registered). Rebuild the rows through add_child() so the full form can edit them.
 	update_doc() {
 		const doc = super.update_doc();
+		// always taken from the grid: super skips empty values, so removing every branch of an
+		// existing Item would otherwise keep the old rows
+		if (this.branch_grid) {
+			set_child_table(doc, "custom_branch_list", this.get_branches().map((branch) => ({ branch })));
+		}
 		const rows = doc.uoms || [];
 		if (rows.some((row) => !row.name || !locals[row.doctype || ""]?.[row.name])) {
 			set_child_table(doc, "uoms", rows.map(({ uom, conversion_factor }) => ({ uom, conversion_factor })));
@@ -251,7 +305,11 @@ frappe.ui.form.ItemQuickEntryForm = class ItemQuickEntryForm extends (
 		// wait for the existing Price List / Barcode rows to finish loading (edit mode) before
 		// reading them - saving while that fetch is still in flight would read empty lists and
 		// wipe out the item's existing rows instead of keeping them
-		return Promise.all([this.price_editor.ready, this.barcode_editor.ready]).then(() => {
+		return Promise.all([
+			this.price_editor.ready,
+			this.barcode_editor.ready,
+			this.branches_ready,
+		]).then(() => {
 			const price_fields = this.price_editor.get_item_doc_fields();
 			const barcode_fields = this.barcode_editor.get_item_doc_fields();
 			// UOM conversions can come from the "Units of Measure" grid itself, from a Price
